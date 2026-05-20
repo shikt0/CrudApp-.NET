@@ -1,0 +1,160 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+@section Breadcrumb {
+    <li class="breadcrumb-item active">Dashboard</li>
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Overview of your product management system</p>
+    </div>
+    <a href="@Url.Action("Create","Products")" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>Add Product
+    </a>
+</div>
+
+<!-- STAT CARDS -->
+<div class="row g-4 mb-5">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="bi bi-box-seam-fill"></i></div>
+            <div class="stat-body">
+                <div class="stat-value">@ViewBag.TotalProducts</div>
+                <div class="stat-label">Total Products</div>
+            </div>
+            <div class="stat-bg-icon"><i class="bi bi-box-seam"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="stat-body">
+                <div class="stat-value">@ViewBag.ActiveProducts</div>
+                <div class="stat-label">Active Products</div>
+            </div>
+            <div class="stat-bg-icon"><i class="bi bi-check-circle"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-purple">
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-body">
+                <div class="stat-value">@ViewBag.TotalUsers</div>
+                <div class="stat-label">Registered Users</div>
+            </div>
+            <div class="stat-bg-icon"><i class="bi bi-people"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-orange">
+            <div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
+            <div class="stat-body">
+                <div class="stat-value">$@string.Format("{0:N0}", ViewBag.TotalValue)</div>
+                <div class="stat-label">Inventory Value</div>
+            </div>
+            <div class="stat-bg-icon"><i class="bi bi-cash-stack"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- TABLES ROW -->
+<div class="row g-4">
+    <!-- Recent Products -->
+    <div class="col-lg-7">
+        <div class="card-panel">
+            <div class="card-panel-header">
+                <h5 class="card-panel-title">
+                    <i class="bi bi-clock-history me-2 text-primary"></i>Recent Products
+                </h5>
+                <a href="@Url.Action("Index","Products")" class="btn-link-sm">View all</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover data-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in (IEnumerable<CrudApp.Models.Product>)ViewBag.RecentProducts)
+                        {
+                            <tr>
+                                <td>
+                                    <a href="@Url.Action("Details","Products",new{id=p.Id})" class="text-body fw-medium">
+                                        @p.Name
+                                    </a>
+                                </td>
+                                <td><span class="badge-category">@p.Category</span></td>
+                                <td class="fw-medium">$@p.Price.ToString("N2")</td>
+                                <td>
+                                    <span class="@(p.Stock < 10 ? "text-danger fw-semibold" : "")">
+                                        @p.Stock
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (p.IsActive)
+                                    {
+                                        <span class="badge-status active">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status inactive">Inactive</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!((IEnumerable<CrudApp.Models.Product>)ViewBag.RecentProducts).Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">No products yet</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Alert -->
+    <div class="col-lg-5">
+        <div class="card-panel">
+            <div class="card-panel-header">
+                <h5 class="card-panel-title">
+                    <i class="bi bi-exclamation-triangle-fill me-2 text-warning"></i>Low Stock Alert
+                </h5>
+            </div>
+            @{
+                var lowStock = (IEnumerable<CrudApp.Models.Product>)ViewBag.LowStockProducts;
+            }
+            @if (lowStock.Any())
+            {
+                <ul class="low-stock-list">
+                    @foreach (var p in lowStock)
+                    {
+                        <li class="low-stock-item">
+                            <div class="low-stock-info">
+                                <span class="low-stock-name">@p.Name</span>
+                                <span class="low-stock-cat">@p.Category</span>
+                            </div>
+                            <div class="low-stock-badge @(p.Stock == 0 ? "out" : "low")">
+                                @(p.Stock == 0 ? "Out of stock" : $"{p.Stock} left")
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="empty-state-sm">
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                    <p>All products are well stocked!</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

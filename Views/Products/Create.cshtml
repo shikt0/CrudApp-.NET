@@ -1,0 +1,108 @@
+@model CrudApp.Models.Product
+@{
+    ViewData["Title"] = "Add Product";
+}
+
+@section Breadcrumb {
+    <li class="breadcrumb-item"><a href="@Url.Action("Index","Products")">Products</a></li>
+    <li class="breadcrumb-item active">Add Product</li>
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Add Product</h1>
+        <p class="page-subtitle">Fill in the details below to create a new product</p>
+    </div>
+    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card-panel">
+            <form asp-action="Create" method="post" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small mb-4"></div>
+
+                <div class="form-section">
+                    <h6 class="form-section-title">Basic Information</h6>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="Name" class="form-label fw-semibold"></label>
+                            <input asp-for="Name" class="form-control" placeholder="e.g. iPhone 15 Pro" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="SKU" class="form-label fw-semibold">SKU <span class="text-muted fw-normal">(optional)</span></label>
+                            <input asp-for="SKU" class="form-control" placeholder="e.g. PROD-001" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label fw-semibold">Description <span class="text-muted fw-normal">(optional)</span></label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Short product description…"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Category" class="form-label fw-semibold"></label>
+                            <select asp-for="Category" class="form-select">
+                                <option value="">— Select a category —</option>
+                                @foreach (var cat in (string[])ViewBag.CategoryList)
+                                {
+                                    <option value="@cat">@cat</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Category" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h6 class="form-section-title">Pricing & Inventory</h6>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="Price" class="form-label fw-semibold"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input asp-for="Price" class="form-control" type="number" step="0.01" min="0" placeholder="0.00" />
+                            </div>
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Stock" class="form-label fw-semibold"></label>
+                            <input asp-for="Stock" class="form-control" type="number" min="0" placeholder="0" />
+                            <span asp-validation-for="Stock" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <div class="form-check form-switch ms-1 pb-2">
+                                <input asp-for="IsActive" class="form-check-input" role="switch" />
+                                <label asp-for="IsActive" class="form-check-label fw-semibold">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary me-2">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-2"></i>Create Product
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TIPS PANEL -->
+    <div class="col-xl-4">
+        <div class="card-panel tips-panel">
+            <h6 class="fw-bold mb-3"><i class="bi bi-lightbulb-fill text-warning me-2"></i>Tips</h6>
+            <ul class="tips-list">
+                <li>Use a clear, descriptive product name that customers can easily search for.</li>
+                <li>SKU helps you track inventory internally — keep it consistent.</li>
+                <li>Set stock to <strong>0</strong> if the product is currently unavailable.</li>
+                <li>Mark inactive to hide a product without deleting it.</li>
+            </ul>
+        </div>
+    </div>
+</div>
